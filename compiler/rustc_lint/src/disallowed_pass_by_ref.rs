@@ -14,8 +14,9 @@ declare_tool_lint! {
     /// to an `Interned<TyKind>`)
     pub rustc::DISALLOWED_PASS_BY_REF,
     Warn,
-    "pass by reference of a type flagged as `#[lint::pass_by_value]`",
-    @report_in_external_macro = true
+    "pass by reference of a type flagged as `#[rustc_pass_by_value]`",
+    @in_external_macro = Report
+
 }
 
 declare_lint_pass!(DisallowedPassByRef => [DISALLOWED_PASS_BY_REF]);
