@@ -260,6 +260,13 @@ impl IntoDiagArg for Level {
     }
 }
 
+/// What to do when a lint occurs inside an expansion of an external macro.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum InExternalMacro {
+    DontReport,
+    Report,
+}
+
 /// Specification of a single lint.
 #[derive(Copy, Clone, Debug)]
 pub struct Lint {
@@ -293,8 +300,8 @@ pub struct Lint {
     /// `default_level`.
     pub edition_lint_opts: Option<(Edition, Level)> = None,
 
-    /// `true` if this lint is reported even inside expansions of external macros.
-    pub report_in_external_macro: bool = false,
+    /// What to do when a lint occurs inside an expansion of an external macro.
+    pub in_external_macro: InExternalMacro = InExternalMacro::DontReport,
 
     pub future_incompatible: Option<FutureIncompatibleInfo> = None,
 
@@ -727,6 +734,7 @@ macro_rules! declare_lint {
         $($field:ident : $val:expr),* $(,)*
      },)?
      $(@edition $lint_edition:ident => $edition_level:ident,)?
+     $(@in_external_macro = $external:ident,)?
      $(@msrv = $msrv:literal,)?
      $($v:ident,)*) => (
         $(#[$attr])*
@@ -742,6 +750,7 @@ macro_rules! declare_lint {
                 ..
             }),)?
             $(edition_lint_opts: Some((::rustc_span::edition::Edition::$lint_edition, $crate::$edition_level)),)?
+            $(in_external_macro: $crate::InExternalMacro::$external,)?
             $(eval_always: $eval_always,)?
             $(rust_version: Some($crate::Lint::parse_rust_version($msrv)),)?
             ..
@@ -754,7 +763,7 @@ macro_rules! declare_lint {
 macro_rules! declare_tool_lint {
     (
         $(#[$attr:meta])* $vis:vis $tool:ident ::$NAME:ident, $Level:ident, $desc:expr
-        $(, @report_in_external_macro = $external:literal)?
+        $(, @in_external_macro = $external:ident)?
         $(, @eval_always = $eval_always: literal)?
         $(, @feature_gate = $gate:ident;)?
     ) => (
@@ -763,7 +772,7 @@ macro_rules! declare_tool_lint {
             name: &concat!(stringify!($tool), "::", stringify!($NAME)),
             default_level: $crate::$Level,
             desc: $desc,
-            $(report_in_external_macro: $external,)?
+            $(in_external_macro: $crate::InExternalMacro::$external,)?
             is_externally_loaded: true,
             $(feature_gate: Some(rustc_span::sym::$gate),)?
             $(eval_always: $eval_always,)?
