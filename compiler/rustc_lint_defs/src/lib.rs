@@ -260,7 +260,7 @@ impl IntoDiagArg for Level {
     }
 }
 
-/// Whether a lint is reported even inside an expansion of an external macro.
+/// What to do when a lint occurs inside an expansion of an external macro.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum InExternalMacro {
     DontReport,
@@ -300,7 +300,7 @@ pub struct Lint {
     /// `default_level`.
     pub edition_lint_opts: Option<(Edition, Level)> = None,
 
-    /// Whether this lint is reported even inside expansions of external macros.
+    /// What to do when a lint occurs inside an expansion of an external macro.
     pub in_external_macro: InExternalMacro = InExternalMacro::DontReport,
 
     pub future_incompatible: Option<FutureIncompatibleInfo> = None,
@@ -733,9 +733,9 @@ macro_rules! declare_lint {
         reason: $reason:expr,
         $($field:ident : $val:expr),* $(,)*
      },)?
+     $(@in_external_macro = $external:ident,)?
      $(@edition $lint_edition:ident => $edition_level:ident,)?
      $(@msrv = $msrv:literal,)?
-     $(@in_external_macro = $external:ident,)?
      $($v:ident,)*) => (
         $(#[$attr])*
         $vis static $NAME: &$crate::Lint = &$crate::Lint {
