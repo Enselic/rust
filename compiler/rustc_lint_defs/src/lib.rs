@@ -263,7 +263,9 @@ impl IntoDiagArg for Level {
 /// What to do when a lint occurs inside an expansion of an external macro.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum InExternalMacro {
+    /// Do not report lints inside expansions of external macros.
     DontReport,
+    /// Report lints inside expansions of external macros.
     Report,
 }
 
@@ -772,8 +774,8 @@ macro_rules! declare_tool_lint {
             name: &concat!(stringify!($tool), "::", stringify!($NAME)),
             default_level: $crate::$Level,
             desc: $desc,
-            $(in_external_macro: $crate::InExternalMacro::$external,)?
             is_externally_loaded: true,
+            $(in_external_macro: $crate::InExternalMacro::$external,)?
             $(feature_gate: Some(rustc_span::sym::$gate),)?
             $(eval_always: $eval_always,)?
             ..
